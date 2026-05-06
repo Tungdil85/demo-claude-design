@@ -1,0 +1,56 @@
+.app-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  height: 100vh;
+  width: 100vw;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+.main-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.main-scroll::-webkit-scrollbar { width: 8px; }
+.main-scroll::-webkit-scrollbar-thumb { background: var(--active); }
+.main-scroll::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+.workspace {
+  display: grid;
+  grid-template-columns: 320px minmax(420px, 1fr) 340px;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 1500px) {
+  .workspace { grid-template-columns: 300px minmax(380px, 1fr) 320px; }
+}
+@media (max-width: 1280px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(280px, 1fr) minmax(260px, 0.8fr);
+  }
+  .workspace app-relay-list { grid-row: 2; }
+  .workspace app-france-map { grid-row: 1; }
+  .workspace app-relay-detail {
+    position: fixed;
+    right: 0; top: 0; bottom: 0;
+    width: 360px;
+    z-index: 50;
+    box-shadow: -8px 0 32px rgba(69, 12, 105, 0.18);
+  }
+}

@@ -1,0 +1,90 @@
+.map-frame {
+  background: white;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  min-height: 0;
+  overflow: hidden;
+}
+.map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--grey-light);
+}
+.map-title-row { display: flex; align-items: center; gap: 18px; }
+.map-title { font-size: 14px; font-weight: 600; color: black; }
+.map-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 11.5px;
+  color: var(--grey-darker);
+}
+.map-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+.map-legend .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.map-controls { display: flex; gap: 4px; }
+.map-ctrl {
+  width: 28px; height: 28px;
+  border: 1px solid var(--grey);
+  background: white;
+  color: var(--grey-darker);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  transition: all var(--t);
+}
+.map-ctrl.small-text { width: auto; padding: 0 10px; font-size: 11.5px; }
+.map-ctrl:hover { border-color: var(--primary); color: var(--primary); }
+
+.map-canvas {
+  flex: 1;
+  position: relative;
+  background: linear-gradient(180deg, #faf7ff 0%, var(--bg) 100%);
+  min-height: 0;
+}
+.france-svg { width: 100%; height: 100%; display: block; }
+.marker-dot { transition: r 200ms ease-out; }
+.marker-dot:hover { r: 1.6; }
+
+.map-tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  background: var(--primary-dark);
+  color: white;
+  padding: 8px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+  z-index: 10;
+}
+.map-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: var(--primary-dark);
+}
+.tt-name { font-weight: 600; margin-bottom: 2px; }
+.tt-meta { color: rgba(255, 255, 255, 0.7); font-size: 11px; }
+
+.map-stats {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  background: white;
+  padding: 8px 14px;
+  box-shadow: var(--shadow-md);
+}
+.map-stat { display: flex; flex-direction: column; }
+.ms-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--grey-dark);
+}
+.ms-value { font-size: 18px; font-weight: 600; color: var(--primary-dark); }
