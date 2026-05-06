@@ -1,0 +1,437 @@
+# Guide de Développement Frontend Angular — Version Simon
+
+## 🎯 Objectif
+
+Ce document définit les standards de développement frontend Angular afin de garantir :
+- Cohérence entre projets
+- Maintenabilité
+- Scalabilité
+- Qualité du code
+
+---
+
+# 🏗️ Architecture Frontend
+
+## Principes
+
+- Architecture **en couches descendantes**
+- Séparation stricte des responsabilités
+- Une couche ne peut dépendre que des couches situées « en-dessous »
+
+---
+
+## Structure globale
+
+```
+src/
+├── app/
+│   ├── core/         ← infrastructure & cross-cutting
+│   ├── shared/       ← kernel partagé entre features
+│   ├── features/     ← métier (bounded contexts)
+│   ├── pages/        ← orchestration UI (compose des features)
+│   ├── components/   ← UI globale (header, language, redirect…)
+│   ├── guards/
+│   ├── interceptors/
+│   ├── animations/
+│   └── routes/
+│
+├── assets/
+├── config/
+└── styles/
+```
+
+---
+
+## Règle de dépendance (critique)
+
+```
+pages/  ──→  features/  ──→  shared/  ──→  core/
+```
+
+- `core/` ne dépend de **rien** d'autre que `core/`
+- `shared/` peut dépendre de `core/`
+- `features/` peuvent dépendre de `shared/` et `core/`
+- `features/X` **ne peut PAS** dépendre de `features/Y` ← **règle critique**
+- `pages/` peuvent tout importer (couche d'orchestration)
+
+❌ Aucun import inverse (core qui dépend de features, etc.)
+❌ Aucun import inter-features
+
+---
+
+## Path aliases
+
+Configurés dans `tsconfig.json` :
+
+| Alias | Chemin |
+|---|---|
+| `@core/*` | `src/app/core/*` |
+| `@shared/*` | `src/app/shared/*` |
+| `@features/*` | `src/app/features/*` |
+
+```ts
+import { RelayService } from '@features/relay';                  // ✅
+import { ValidatorsService } from '@core/utils';                 // ✅
+import { ... } from '../../../features/relay/relay.service';     // ❌
+```
+
+---
+
+## Couche `core/`
+
+Services techniques transverses, **sans logique métier**.
+
+```
+core/
+├── context/      ← langue, état applicatif global
+├── errors/       ← gestion d'erreurs UI + types d'erreur métier
+├── storage/      ← wrappers localStorage / sessionStorage
+└── utils/        ← validators, directives, helpers
+```
+
+---
+
+## Couche `shared/`
+
+Concepts partagés entre plusieurs features (« kernel »). Pas de logique métier de feature spécifique.
+
+```
+shared/
+├── address/        ← géocoding, adresses
+├── identity/       ← user, rôles, droits, profil, token
+├── task-types/     ← types de tâche (utilisé par tasks et relay)
+└── tarification/   ← contrats / tarifs
+```
+
+---
+
+## Couche `features/`
+
+Bounded contexts métier. Chaque feature suit une structure 3-couches stricte :
+
+```
+features/relay/
+├── relay.gateway.ts     ← SEUL endroit autorisé pour HttpClient
+├── relay.mapper.ts      ← DTO ↔ Model uniquement
+├── relay.service.ts     ← orchestration (gateway + mapper)
+├── relay.store.ts       ← (optionnel) signal store @ngrx/signals
+├── components/          ← composants métier de la feature
+├── dto/                 ← interfaces alignées sur l'API (internes)
+├── models/              ← modèles domaine (publics)
+├── enums/               ← énumérations
+└── index.ts             ← façade publique
+```
+
+### Règles par fichier
+
+| Fichier | Rôle | Restrictions |
+|---|---|---|
+| `*.gateway.ts` | Appels HTTP, retourne des DTOs bruts | Seul endroit autorisé pour `HttpClient` |
+| `*.mapper.ts` | Conversion DTO ↔ Model | **Pas** d'appel HTTP, pas d'orchestration |
+| `*.service.ts` | Compose gateway + mapper, expose des modèles | Pas d'HTTP direct |
+| `*.store.ts` | État local complexe (multi-section, save/reset) | Optionnel — éviter les god-stores |
+| `dto/*` | Contrat backend | **Interne**, jamais exposé via la façade |
+
+---
+
+## Façade publique (`index.ts`)
+
+Chaque module (core / shared / feature) expose son API via un `index.ts`.
+
+**Exposé** :
+- ✅ Service principal
+- ✅ Store éventuel
+- ✅ Models (types domaine)
+- ✅ Enums
+- ✅ Composants réutilisables hors du module
+
+**Non exposé** :
+- ❌ Gateway
+- ❌ Mapper
+- ❌ DTOs
+
+```ts
+import { RelayService, type Relay } from '@features/relay';        // ✅
+import { RelayGateway } from '@features/relay/relay.gateway';      // ❌ interne
+```
+
+---
+
+## Couche `pages/`
+
+- Composants routés uniquement
+- 1 page = 1 écran
+- Peut composer plusieurs features (c'est légitime à ce niveau)
+
+❌ Pas d'appel HTTP direct (passer par un service de feature)
+❌ Pas de logique métier propre (déléguer à un service ou store)
+
+---
+
+## Couche `components/`
+
+Composants UI globaux (header, language switcher, redirect…). Aucune logique métier.
+
+---
+
+## Garde-fou ESLint
+
+Le fichier [`eslint.config.mjs`](../../eslint.config.mjs) à la racine mécanise les règles de frontière.
+
+```bash
+npx eslint src/                          # check tout le projet
+npx eslint src/app/features/relay/       # un dossier précis
+npx eslint --fix src/                    # auto-fix ce qui peut l'être
+```
+
+Règles appliquées :
+- `core/` ne peut pas importer `shared/` ou `features/`
+- `shared/` ne peut pas importer `features/`
+- une feature ne peut pas importer une autre feature
+
+---
+
+## Anti-patterns
+
+❌ Import inter-feature (`@features/X` depuis `features/Y/`)
+❌ Import des internes d'un module (`@features/X/relay.gateway` depuis l'extérieur)
+❌ HTTP dans un composant, une page, un service hors gateway
+❌ Mapping DTO ailleurs que dans un mapper
+❌ Logique métier dans la couche UI (composants, pages)
+❌ `shared/` ou `core/` qui dépendent d'une feature
+
+---
+
+# 📱 Mobile — Capacitor
+
+## Principe
+
+Application Angular embarquée dans une WebView native.
+
+---
+
+## Règles
+
+- ❌ Ne jamais utiliser userAgent
+- ✅ Utiliser API Capacitor
+
+---
+
+## Safe areas
+
+- Utiliser variables CSS natives
+- Ne jamais hardcoder padding
+
+---
+
+## UI Mobile
+
+- Zone tactile min : 44x44px
+- ❌ Pas de hover-only
+- Feedback visuel obligatoire
+
+---
+
+## Performances
+
+- Animations uniquement :
+  - transform
+  - opacity
+
+- ❌ Jamais :
+  - margin
+  - top
+  - left
+
+---
+
+## Plugins obligatoires
+
+- push → @capacitor/push-notifications
+- network → @capacitor/network
+- filesystem → @capacitor/filesystem
+- etc.
+
+---
+
+## Règles critiques
+
+❌ Ne jamais appeler API browser native  
+✅ Toujours passer par Capacitor
+
+---
+
+## Tests
+
+- Tester sur vrais devices
+- Tester iOS + Android
+
+---
+
+# 🎨 UX / UI
+
+## Couleurs principales
+
+- primary : #AB79FF
+- purple-dark : #450c69
+- green : #003E3D
+- red : #810038
+
+---
+
+## Typographie
+
+- Police système
+- h1 / h2 / h3 hiérarchisés
+
+---
+
+## Spacing
+
+- Utilisation Tailwind
+- Classes utilitaires SCSS
+
+---
+
+## Layout
+
+### Sidebar
+
+- largeur : min(250px, 25vw)
+
+### Responsive
+
+- sm ≥ 640px
+- md ≥ 768px
+- lg ≥ 1024px
+
+---
+
+## Composants (PrimeNG)
+
+### Boutons
+
+- border-radius = 0
+- variants : primary, secondary, success, danger
+
+---
+
+### Inputs
+
+- hauteur : 2rem
+- états :
+  - focus → violet
+  - erreur → rouge
+
+---
+
+### Modales
+
+- non draggable
+- non resizable
+- modal obligatoire
+
+---
+
+### Tables
+
+- bordures inter-colonnes
+
+---
+
+## UX Rules
+
+### Boutons d’action
+
+- toujours en bas à droite
+
+---
+
+### Feedback save
+
+- success → vert
+- error → rouge
+
+---
+
+### Gestion erreurs
+
+- messages inline
+- sous les champs
+
+---
+
+# ♿ Accessibilité
+
+## Images
+
+- informatives → alt obligatoire
+- décoratives → alt=""
+
+---
+
+## Navigation
+
+- aria-label obligatoire
+
+---
+
+## Formulaires
+
+- aria-label obligatoire
+- fieldset + legend
+
+---
+
+## Labels
+
+- toujours liés via for/id
+
+---
+
+## Boutons
+
+❌ pas de div/span cliquable  
+✅ utiliser button
+
+---
+
+## Clavier
+
+- support Enter / Space
+
+---
+
+## Autocomplete
+
+- utiliser valeurs HTML standard
+
+---
+
+## PrimeNG fixes
+
+- p-sortIcon → span aria-hidden
+- p-columnFilter → custom icon
+- traductions aria obligatoires
+
+---
+
+# 🧠 Philosophie
+
+Ce guide vise à :
+
+- faciliter onboarding
+- réduire dette technique
+- standardiser pratiques
+- garantir qualité long terme
+
+---
+
+# 🚀 Conclusion
+
+Ce document est une base évolutive.
+
+Toute modification doit :
+- être discutée
+- être validée
+- améliorer la qualité globale
