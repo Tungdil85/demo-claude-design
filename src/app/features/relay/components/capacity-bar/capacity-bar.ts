@@ -3,12 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 @Component({
   selector: 'app-capacity-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="capacity-bar">
-      <div class="cap-fill" [style.width.%]="pct()" [style.background]="color()"></div>
-      <div class="cap-marker" style="left: 80%"></div>
-    </div>
-  `,
+  templateUrl: './capacity-bar.html',
   styleUrl: './capacity-bar.scss',
 })
 export class CapacityBar {

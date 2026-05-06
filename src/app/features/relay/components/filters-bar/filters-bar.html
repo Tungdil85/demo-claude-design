@@ -1,0 +1,49 @@
+<div class="filters-bar">
+  <div class="fb-segment">
+    @for (s of statusOptions(); track s.id) {
+      <button
+        type="button"
+        class="fb-seg"
+        [class.active]="statusFilter() === s.id"
+        (click)="statusFilterChange.emit(s.id)"
+      >
+        @if (s.color) { <i class="fb-dot" [style.background]="s.color"></i> }
+        {{ s.label }}
+      </button>
+    }
+  </div>
+  <div class="fb-divider"></div>
+  <div class="fb-field">
+    <label for="city-filter">Ville</label>
+    <select
+      id="city-filter"
+      [value]="cityFilter()"
+      (change)="onCityChange($event)"
+    >
+      <option value="all">Toutes les villes</option>
+      @for (c of cities(); track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </div>
+  <div class="fb-field">
+    <label for="sort">Tri</label>
+    <select
+      id="sort"
+      [value]="sortBy()"
+      (change)="onSortChange($event)"
+    >
+      <option value="name">Nom (A→Z)</option>
+      <option value="capacity">Capacité (% rempli)</option>
+      <option value="activity">Dernière activité</option>
+      <option value="volume">Volume hebdomadaire</option>
+    </select>
+  </div>
+  <div class="fb-spacer"></div>
+  <div class="fb-results">
+    <span class="fb-count">{{ results() }}</span> relais affichés
+    @if (filtersActive()) {
+      <button type="button" class="fb-reset" (click)="reset.emit()">Réinitialiser</button>
+    }
+  </div>
+</div>

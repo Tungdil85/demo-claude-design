@@ -20,45 +20,7 @@ const NAV_ITEMS: NavItem[] = [
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <nav class="sidebar" aria-label="Navigation principale">
-      <div class="sb-brand">
-        <div class="sb-logo">
-          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-            <path d="M16 4 L26 9 L26 22 L16 28 L6 22 L6 9 Z" stroke="#AB79FF" stroke-width="1.8" />
-            <path d="M6 9 L16 14 L26 9 M16 14 L16 28" stroke="#AB79FF" stroke-width="1.8" />
-            <circle cx="16" cy="14" r="2" fill="#AB79FF" />
-          </svg>
-        </div>
-        <div class="sb-brand-text">
-          <div class="sb-brand-name">Relay</div>
-          <div class="sb-brand-sub">Manager</div>
-        </div>
-      </div>
-      <ul class="sb-nav">
-        @for (it of items; track it.id) {
-          <li class="sb-item" [class.active]="it.id === active()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path [attr.d]="it.icon"></path>
-            </svg>
-            <span>{{ it.label }}</span>
-            @if (it.badge) {
-              <span class="sb-badge">{{ it.badge }}</span>
-            }
-          </li>
-        }
-      </ul>
-      <div class="sb-foot">
-        <div class="sb-user">
-          <div class="sb-avatar">CL</div>
-          <div class="sb-user-info">
-            <div class="sb-user-name">Camille Lefranc</div>
-            <div class="sb-user-role">Opérateur logistique</div>
-          </div>
-        </div>
-      </div>
-    </nav>
-  `,
+  templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
 })
 export class Sidebar {

@@ -202,6 +202,63 @@ Règles appliquées :
 
 ---
 
+# 🅰️ Conventions Angular
+
+## Templates
+
+**Règle absolue : un fichier `.html` séparé par composant.** Pas d'exception.
+
+- ✅ `templateUrl: './foo.html'` (chemin relatif au fichier `.ts`)
+- ❌ `template: \`...\`` inline, même pour un composant minuscule
+
+Pourquoi : lisibilité, diff Git propre, séparation des préoccupations, consistance entre tous les composants du projet.
+
+```ts
+@Component({
+  selector: 'app-foo',
+  templateUrl: './foo.html',   // ✅
+  styleUrl: './foo.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Foo { … }
+```
+
+Même règle pour les **styles** : `styleUrl: './foo.scss'` séparé, jamais `styles: [...]` inline.
+
+---
+
+## Tests unitaires
+
+**Règle absolue : un `.spec.ts` à côté de chaque fichier produisant du code exécutable.** Pas d'exception.
+
+| Fichier | Spec attendu |
+|---|---|
+| `foo.component.ts` | `foo.component.spec.ts` |
+| `foo.service.ts` | `foo.service.spec.ts` |
+| `foo.gateway.ts` | `foo.gateway.spec.ts` |
+| `foo.mapper.ts` | `foo.mapper.spec.ts` |
+| `foo.store.ts` | `foo.store.spec.ts` |
+| `foo.pipe.ts` / `foo.directive.ts` / `foo.guard.ts` | spec correspondant |
+| DTOs / models / enums purs | pas de spec (pas de comportement) |
+
+### Couverture minimale
+
+- **Composant** : montage sans erreur + un test par `@Output` + un test par `computed`/branche métier visible
+- **Service / Store** : un test par méthode publique (cas nominal + au moins un cas limite)
+- **Mapper** : aller-retour DTO ↔ Model + valeurs limites (vide, null, valeurs hors-domaine)
+- **Gateway** : mock `HttpTestingController`, vérifier URL + méthode + body + parsing de la réponse
+
+### Outillage
+
+- **Runner** : Vitest (configuré au scaffold via `--skip-tests=false`)
+- `npx ng test` lance la suite complète
+- `TestBed` pour les composants, `RouterTestingHarness` pour le routing, `HttpTestingController` pour les gateways
+
+❌ Ne jamais merger un fichier sans son spec
+❌ Ne jamais créer un composant via `Write` sans créer le spec dans la foulée — préférer `npx ng generate component <nom>` qui génère le spec automatiquement
+
+---
+
 # 📱 Mobile — Capacitor
 
 ## Principe

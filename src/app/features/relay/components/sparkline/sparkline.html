@@ -1,0 +1,11 @@
+@if (empty()) {
+  <div class="sparkline-empty">Aucune activité</div>
+} @else {
+  <svg class="sparkline" [attr.viewBox]="'0 0 ' + W + ' ' + H" preserveAspectRatio="none">
+    <polygon [attr.points]="plot().area" [attr.fill]="color()" opacity="0.12"></polygon>
+    <polyline [attr.points]="plot().polyline" fill="none" [attr.stroke]="color()" stroke-width="1.5"></polyline>
+    @for (p of plot().points; track $index) {
+      <circle [attr.cx]="p.x" [attr.cy]="p.y" r="1.8" [attr.fill]="color()"></circle>
+    }
+  </svg>
+}

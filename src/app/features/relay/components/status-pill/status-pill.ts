@@ -17,17 +17,7 @@ const PILLS: Record<RelayStatus, PillSpec> = {
 @Component({
   selector: 'app-status-pill',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <span
-      class="status-pill"
-      [class.lg]="large()"
-      [style.color]="spec().color"
-      [style.background]="spec().bg"
-      [style.borderColor]="spec().color"
-    >
-      <i class="pill-dot" [style.background]="spec().color"></i>{{ spec().label }}
-    </span>
-  `,
+  templateUrl: './status-pill.html',
   styleUrl: './status-pill.scss',
 })
 export class StatusPill {

@@ -14,23 +14,7 @@ interface KpiCard {
 @Component({
   selector: 'app-kpi-cards',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="kpi-row">
-      @for (c of cards(); track c.label) {
-        <div class="kpi-card">
-          <div class="kpi-bar" [style.background]="c.color"></div>
-          <div class="kpi-body">
-            <div class="kpi-label">{{ c.label }}</div>
-            <div class="kpi-value">{{ c.value }}</div>
-            <div class="kpi-sub">
-              <span>{{ c.sub }}</span>
-              <span class="kpi-trend">{{ c.trend }}</span>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './kpi-cards.html',
   styleUrl: './kpi-cards.scss',
 })
 export class KpiCards {

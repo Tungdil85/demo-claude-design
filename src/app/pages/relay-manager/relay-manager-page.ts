@@ -21,57 +21,7 @@ import { Topbar } from '../../components/topbar/topbar';
   selector: 'app-relay-manager-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Sidebar, Topbar, KpiCards, FiltersBar, RelayList, FranceMap, RelayDetail],
-  template: `
-    <div class="app-shell">
-      <app-sidebar active="relays" />
-      <main class="main">
-        <app-topbar
-          title="Points relais"
-          breadcrumb="Logistique"
-          breadcrumbLeaf="Réseau"
-          searchPlaceholder="Rechercher par nom, ville, ID, code postal…"
-          [search]="search()"
-          (searchChange)="search.set($event)"
-        />
-        <div class="main-scroll">
-          <app-kpi-cards [relays]="relays()" />
-          <app-filters-bar
-            [statusFilter]="statusFilter()"
-            [cityFilter]="cityFilter()"
-            [sortBy]="sortBy()"
-            [cities]="cities()"
-            [results]="filtered().length"
-            [total]="relays().length"
-            (statusFilterChange)="statusFilter.set($event)"
-            (cityFilterChange)="cityFilter.set($event)"
-            (sortByChange)="sortBy.set($event)"
-            (reset)="resetFilters()"
-          />
-          <div class="workspace">
-            <app-relay-list
-              [relays]="filtered()"
-              [selectedId]="selectedId()"
-              [hoveredId]="hoveredId()"
-              (select)="selectedId.set($event.id)"
-              (hover)="hoveredId.set($event)"
-            />
-            <app-france-map
-              [relays]="filtered()"
-              [selectedId]="selectedId()"
-              [hoveredId]="hoveredId()"
-              (select)="selectedId.set($event.id)"
-              (hover)="hoveredId.set($event)"
-            />
-            <app-relay-detail
-              [relay]="selectedRelay()"
-              [parcels]="parcels()"
-              (close)="selectedId.set(null)"
-            />
-          </div>
-        </div>
-      </main>
-    </div>
-  `,
+  templateUrl: './relay-manager-page.html',
   styleUrl: './relay-manager-page.scss',
 })
 export class RelayManagerPage {

@@ -1,0 +1,9 @@
+<span
+  class="status-pill"
+  [class.lg]="large()"
+  [style.color]="spec().color"
+  [style.background]="spec().bg"
+  [style.borderColor]="spec().color"
+>
+  <i class="pill-dot" [style.background]="spec().color"></i>{{ spec().label }}
+</span>
